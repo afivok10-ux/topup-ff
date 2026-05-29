@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF TopUp Store - Topup Diamond Free Fire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            margin-top: 10px;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        /* Input Group */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+        }
+
+        /* Package Cards */
+        .packages {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .package-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .package-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .package-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .package-card.selected .price {
+            color: white;
+        }
+
+        .diamond-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .diamond-amount {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .price {
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* Order Button */
+        .order-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .order-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(102,126,234,0.4);
+        }
+
+        /* Admin Panel (tersembunyi) */
+        .admin-panel {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .admin-login, .admin-logout {
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .admin-login {
+            background: #28a745;
+        }
+
+        .admin-logout {
+            background: #dc3545;
+        }
+
+        .order-list {
+            overflow-x: auto;
+        }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .order-table th, .order-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .order-table th {
+            background: #f5f5f5;
+        }
+
+        .status-pending {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .status-success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #333;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .packages {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 FF TopUp Store</h1>
+            <p>Topup Diamond Free Fire | Cepat & Terpercaya</p>
+        </div>
+
+        <div class="main-card">
+            <div class="input-group">
+                <label>🎮 ID Player</label>
+                <input type="text" id="playerId" placeholder="Masukkan ID Free Fire kamu" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label>🌍 Zona / Server</label>
+                <input type="text" id="zone" placeholder="Contoh: 1234" autocomplete="off">
+            </div>
+
+            <label>💎 Pilih Paket Diamond</label>
+            <div class="packages" id="packages">
+                <!-- Package akan di-generate via JS -->
+            </div>
+
+            <div class="input-group">
+                <label>📱 Nama Player (Opsional)</label>
+                <input type="text" id="playerName" placeholder="Nama in-game kamu">
+            </div>
+
+            <button class="order-btn" id="orderBtn">🛒 ORDER SEKARANG</button>
+        </div>
+
+        <!-- Admin Panel -->
+        <div class="admin-panel" id="adminPanel">
+            <div class="admin-header">
+                <h3>👑 Admin Panel - Manajemen Order</h3>
+                <div>
+                    <button class="admin-login" id="adminLoginBtn">🔐 Login Admin</button>
+                    <button class="admin-logout" id="adminLogoutBtn" style="display:none;">🚪 Logout</button>
+                </div>
+            </div>
+            <div id="adminContent">
+                <p>🔒 Silakan login untuk mengakses panel admin.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Data Paket Diamond
+        const diamondPackages = [
+            { amount: 100, price: 2000, icon: "💎" },
+            { amount: 210, price: 4000, icon: "💎💎" },
+            { amount: 355, price: 6000, icon: "💎💎💎" },
+            { amount: 500, price: 10000, icon: "💎💎💎💎" },
+            { amount: 1060, price: 20000, icon: "💎💎💎💎💎" },
+            { amount: 2180, price: 40000, icon: "👑" }
+        ];
+
+        let selectedPackage = null;
+        let isAdminLoggedIn = false;
+
+        // Load orders from localStorage
+        let orders = JSON.parse(localStorage.getItem('ff_topup_orders')) || [];
+
+        // Generate package cards
+        function renderPackages() {
+            const container = document.getElementById('packages');
+            container.innerHTML = diamondPackages.map((pkg, index) => `
+                <div class="package-card" data-index="${index}">
+                    <div class="diamond-icon">${pkg.icon}</div>
+                    <div class="diamond-amount">${pkg.amount} Diamond</div>
+                    <div class="price">Rp ${pkg.price.toLocaleString('id-ID')}</div>
+                </div>
+            `).join('');
+
+            // Add click event
+            document.querySelectorAll('.package-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedPackage = diamondPackages[parseInt(card.dataset.index)];
+                });
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = isError ? '#dc3545' : '#28a745';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Save order
+        function saveOrder(order) {
+            orders.unshift(order);
+            localStorage.setItem('ff_topup_orders', JSON.stringify(orders));
+            renderAdminOrders();
+        }
+
+        // Create new order
+        function createOrder() {
+            const playerId = document.getElementById('playerId').value.trim();
+            const zone = document.getElementById('zone').value.trim();
+            const playerName = document.getElementById('playerName').value.trim();
+
+            if (!playerId) {
+                showToast('❌ Masukkan ID Player dulu!', true);
+                return false;
+            }
+            if (!zone) {
+                showToast('❌ Masukkan Zona/Server!', true);
+                return false;
+            }
+            if (!selectedPackage) {
+                showToast('❌ Pilih paket diamond dulu!', true);
+                return false;
+            }
+
+            const order = {
+                id: 'ORD-' + Date.now(),
+                playerId: playerId,
+                zone: zone,
+                playerName: playerName || '-',
+                package: selectedPackage.amount,
+                price: selectedPackage.price,
+                status: 'pending',
+                date: new Date().toLocaleString('id-ID')
+            };
+
+            saveOrder(order);
+            showToast(`✅ Pesanan berhasil! Menunggu verifikasi admin.`);
+            
+            // Reset form
+            document.getElementById('playerId').value = '';
+            document.getElementById('zone').value = '';
+            document.getElementById('playerName').value = '';
+            document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+            selectedPackage = null;
+            
+            return true;
+        }
+
+        // Render admin orders
+        function renderAdminOrders() {
+            const adminContent = document.getElementById('adminContent');
+            if (!isAdminLoggedIn) {
+                adminContent.innerHTML = '<p>🔒 Silakan login untuk mengakses panel admin.</p>';
+                return;
+            }
+
+            if (orders.length === 0) {
+                adminContent.innerHTML = '<p>📭 Belum ada pesanan.</p>';
+                return;
+            }
+
+            adminContent.innerHTML = `
+                <div class="order-list">
+                    <table class="order-table">
+                        <thead>
+                            <tr><th>ID Order</th><th>Player ID</th><th>Zona</th><th>Diamond</th><th>Harga</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody>
+                            ${orders.map(order => `
+                                <tr>
+                                    <td>${order.id}</td>
+                                    <td>${order.playerId}</td>
+                                    <td>${order.zone}</td>
+                                    <td>${order.package}</td>
+                                    <td>Rp ${order.price.toLocaleString('id-ID')}</td>
+                                    <td class="${order.status === 'pending' ? 'status-pending' : 'status-success'}">${order.status === 'pending' ? '⏳ Pending' : '✅ Sukses'}</td>
+                                    <td>${order.date}</td>
+                                    <td>${order.status === 'pending' ? `<button class="btn-approve" onclick="approveOrder('${order.id}')">✅ Approve</button>` : '-'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Approve order
+        function approveOrder(orderId) {
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = 'success';
+                localStorage.setItem('ff_topup_orders', JSON.stringify(orders));
+                renderAdminOrders();
+                showToast(`✅ Pesanan ${orderId} telah disetujui!`);
+            }
+        }
+
+        // Admin login
+        function adminLogin() {
+            const password = prompt('🔐 Masukkan password admin:');
+            if (password === 'admin123') {
+                isAdminLoggedIn = true;
+                document.getElementById('adminLoginBtn').style.display = 'none';
+                document.getElementById('adminLogoutBtn').style.display = 'inline-block';
+                renderAdminOrders();
+                showToast('✅ Login admin berhasil!');
+            } else {
+                showToast('❌ Password salah!', true);
+            }
+        }
+
+        // Admin logout
+        function adminLogout() {
+            isAdminLoggedIn = false;
+            document.getElementById('adminLoginBtn').style.display = 'inline-block';
+            document.getElementById('adminLogoutBtn').style.display = 'none';
+            renderAdminOrders();
+            showToast('🔒 Logout berhasil');
+        }
+
+        // Toggle admin panel
+        function toggleAdminPanel() {
+            const adminPanel = document.getElementById('adminPanel');
+            adminPanel.classList.toggle('show');
+        }
+
+        // Event listeners
+        document.getElementById('orderBtn').addEventListener('click', createOrder);
+        document.getElementById('adminLoginBtn').addEventListener('click', adminLogin);
+        document.getElementById('adminLogoutBtn').addEventListener('click', adminLogout);
+
+        // Keyboard shortcut: Ctrl + A untuk admin panel
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'a') {
+                e.preventDefault();
+                toggleAdminPanel();
+            }
+        });
+
+        // Initialize
+        renderPackages();
+        renderAdminOrders();
+
+        // Instruction
+        console.log('💡 Tips: Tekan Ctrl + A untuk membuka Admin Panel');
+    </script>
+</body>
+</html>
